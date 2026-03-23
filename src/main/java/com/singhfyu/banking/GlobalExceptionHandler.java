@@ -1,5 +1,6 @@
 package com.singhfyu.banking;
 
+import com.singhfyu.banking.exception.InvalidCredentialsException;
 import com.singhfyu.banking.service.impl.AccountServiceImpl;
 import lombok.extern.slf4j.Slf4j;
 import com.singhfyu.banking.dto.response.ErrorResponse;
@@ -52,6 +53,13 @@ public class GlobalExceptionHandler {
         String message=errors.stream().map(error -> error.getField() +":"+error.getDefaultMessage()).findFirst().orElse("Validation error!");
         ErrorResponse errorResponse = new ErrorResponse(LocalDateTime.now(), message, HttpStatus.BAD_REQUEST.value());
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errorResponse);
+    }
+
+    @ExceptionHandler(InvalidCredentialsException.class)
+    public ResponseEntity<ErrorResponse> handleNotFound(InvalidCredentialsException ex){
+        log.warn("Login failed: {}",ex.getMessage());
+        ErrorResponse errorResponse = new ErrorResponse( LocalDateTime.now(), ex.getMessage(), HttpStatus.UNAUTHORIZED.value());
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(errorResponse);
     }
 
 }
